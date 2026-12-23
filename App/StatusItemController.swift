@@ -43,7 +43,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             preferences.style, fraction: active?.fractionLeft(at: now) ?? 0, hasText: !text.isEmpty)
         button?.title = text
         button?.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
-        item.length = text.isEmpty ? NSStatusItem.variableLength : (button?.fittingSize.width ?? 0) - Self.widthTrim
+        // cellSize is the full width on one line. fittingSize would measure inside the old width,
+        // so going from "16h" to "15h 59m" would wrap the text instead of widening the item.
+        item.length = text.isEmpty ? NSStatusItem.variableLength : (button?.cell?.cellSize.width ?? 0) - Self.widthTrim
         button?.appearsDisabled = active == nil
         let summary = active.map { "\($0.name): \(TextMode.timeLeft.text(for: $0, at: now)) left" } ?? "No active time range"
         button?.toolTip = summary
@@ -54,6 +56,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         if let item { return item }
         let new = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         new.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        new.button?.cell?.wraps = false
         let menu = NSMenu()
         menu.delegate = self
         new.menu = menu
