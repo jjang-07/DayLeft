@@ -5,6 +5,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let preferences: Preferences
     private let openSettings: () -> Void
     private var item: NSStatusItem?
+    /// Makes the item slightly narrower than its contents ask for when there is text.
+    /// macOS adds 8 points outside each side of a fixed-width item, so this leaves 9 visible points on both.
+    private static let widthTrim = 4.0
     private var timer: Timer?
 
     init(preferences: Preferences, openSettings: @escaping () -> Void) {
@@ -33,12 +36,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             return
         }
 
-        let button = visibleItem().button
+        let item = visibleItem()
+        let button = item.button
         let text = active.map { preferences.textMode.text(for: $0, at: now) } ?? ""
         button?.image = ProgressIcon.image(
             preferences.style, fraction: active?.fractionLeft(at: now) ?? 0, hasText: !text.isEmpty)
         button?.title = text
         button?.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
+        item.length = text.isEmpty ? NSStatusItem.variableLength : (button?.fittingSize.width ?? 0) - Self.widthTrim
         button?.appearsDisabled = active == nil
         let summary = active.map { "\($0.name): \(TextMode.timeLeft.text(for: $0, at: now)) left" } ?? "No active time range"
         button?.toolTip = summary

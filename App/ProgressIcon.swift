@@ -9,16 +9,18 @@ enum IconStyle: String, CaseIterable {
 enum ProgressIcon {
     /// Added to the small gap macOS leaves between an icon and its text, which looks cramped on its own.
     private static let textGap = 3.0
+    /// macOS leaves 1 point more after the text than before the icon. This evens them out.
+    private static let leadingSpace = 1.0
 
     /// Draws the icon with `fraction` of it filled in. The filled part is the time left.
     /// Every style touches both sides of its frame, so the gap before the text is always the same.
     static func image(_ style: IconStyle, fraction: Double, hasText: Bool = false) -> NSImage {
         let icon = style == .bar ? NSSize(width: 30, height: 15) : NSSize(width: 15, height: 15)
-        let size = NSSize(width: icon.width + (hasText ? textGap : 0), height: icon.height)
+        let size = NSSize(width: icon.width + (hasText ? leadingSpace + textGap : 0), height: icon.height)
         // Keeps a visible sliver until the time is really up.
         let fraction = fraction > 0 ? max(fraction, 0.06) : 0
         let image = NSImage(size: size, flipped: false) { _ in
-            let rect = NSRect(origin: .zero, size: icon)
+            let rect = NSRect(origin: NSPoint(x: hasText ? leadingSpace : 0, y: 0), size: icon)
             NSColor.black.set()
             switch style {
             case .pie: drawPie(in: rect, fraction)
