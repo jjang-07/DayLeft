@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="DayLeft icon: a white ring, partly empty, on an orange square"></p>
-
-# DayLeft
-
-A free Mac menu bar app that shows how much of your day is left.
+<div align="center">
+  <img src="docs/icon.png" width="128" alt="DayLeft logo: a white ring, partly empty, on an orange square">
+  <h1>DayLeft</h1>
+  <p>A free Mac menu bar app that shows how much of your day is left.</p>
+</div>
 
 I wanted something like [Day Progress](https://sindresorhus.com/day-progress) by Sindre Sorhus, which is $4, so I built my own. DayLeft is for anyone who doesn't want to pay for a menu bar timer, or who wants one they can read and change. Day Progress has more features, including more styles and Shortcuts support, so buy it if you want those. DayLeft is a separate project with its own code and icon.
 
@@ -69,7 +69,7 @@ flowchart TD
 It checks yesterday because a range can run past midnight. At 12:30 AM on Wednesday, you could still be in Tuesday's evening range:
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Tuesday 6 PM<br/>Evening starts"] --> B["Midnight"] --> C["Wednesday 12:30 AM<br/>still Tuesday's Evening"] --> D["Wednesday 1 AM<br/>Evening ends"]
 ```
 
@@ -103,3 +103,7 @@ flowchart LR
 scripts/test.sh    # run the tests
 scripts/build.sh   # make build/DayLeft.app
 ```
+
+## License
+
+[MIT](LICENSE). You can use, change and share the code as long as you keep the copyright notice.
