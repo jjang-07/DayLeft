@@ -7,10 +7,18 @@ enum IconStyle: String, CaseIterable {
 }
 
 enum ProgressIcon {
+    /// Added to the small gap macOS leaves between an icon and its text, which looks cramped on its own.
+    private static let textGap = 3.0
+
     /// Draws the icon with `fraction` of it filled in. The filled part is the time left.
-    static func image(_ style: IconStyle, fraction: Double) -> NSImage {
-        let size = style == .bar ? NSSize(width: 30, height: 16) : NSSize(width: 16, height: 16)
-        let image = NSImage(size: size, flipped: false) { rect in
+    /// Every style touches both sides of its frame, so the gap before the text is always the same.
+    static func image(_ style: IconStyle, fraction: Double, hasText: Bool = false) -> NSImage {
+        let icon = style == .bar ? NSSize(width: 30, height: 15) : NSSize(width: 15, height: 15)
+        let size = NSSize(width: icon.width + (hasText ? textGap : 0), height: icon.height)
+        // Keeps a visible sliver until the time is really up.
+        let fraction = fraction > 0 ? max(fraction, 0.06) : 0
+        let image = NSImage(size: size, flipped: false) { _ in
+            let rect = NSRect(origin: .zero, size: icon)
             NSColor.black.set()
             switch style {
             case .pie: drawPie(in: rect, fraction)
@@ -25,7 +33,7 @@ enum ProgressIcon {
     }
 
     private static func drawPie(in rect: NSRect, _ fraction: Double) {
-        let outline = NSBezierPath(ovalIn: rect.insetBy(dx: 1.25, dy: 1.25))
+        let outline = NSBezierPath(ovalIn: rect.insetBy(dx: 0.75, dy: 0.75))
         outline.lineWidth = 1.5
         outline.stroke()
         guard fraction > 0 else { return }
@@ -38,20 +46,20 @@ enum ProgressIcon {
     }
 
     private static func drawRing(in rect: NSRect, _ fraction: Double) {
-        let track = NSBezierPath(ovalIn: rect.insetBy(dx: 2.5, dy: 2.5))
+        let track = NSBezierPath(ovalIn: rect.insetBy(dx: 1.5, dy: 1.5))
         track.lineWidth = 3
         NSColor.black.withAlphaComponent(0.3).setStroke()
         track.stroke()
         guard fraction > 0 else { return }
         let arc = NSBezierPath()
-        addArc(to: arc, center: NSPoint(x: rect.midX, y: rect.midY), radius: rect.width / 2 - 2.5, fraction)
+        addArc(to: arc, center: NSPoint(x: rect.midX, y: rect.midY), radius: rect.width / 2 - 1.5, fraction)
         arc.lineWidth = 3
         NSColor.black.setStroke()
         arc.stroke()
     }
 
     private static func drawBar(in rect: NSRect, _ fraction: Double) {
-        let frame = rect.insetBy(dx: 0.75, dy: 3.75)
+        let frame = rect.insetBy(dx: 0.75, dy: 3.25)
         let outline = NSBezierPath(roundedRect: frame, xRadius: frame.height / 2, yRadius: frame.height / 2)
         outline.lineWidth = 1.5
         outline.stroke()

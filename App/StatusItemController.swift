@@ -34,8 +34,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
 
         let button = visibleItem().button
-        button?.image = ProgressIcon.image(preferences.style, fraction: active?.fractionLeft(at: now) ?? 0)
         let text = active.map { preferences.textMode.text(for: $0, at: now) } ?? ""
+        button?.image = ProgressIcon.image(
+            preferences.style, fraction: active?.fractionLeft(at: now) ?? 0, hasText: !text.isEmpty)
         button?.title = text
         button?.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
         button?.appearsDisabled = active == nil
